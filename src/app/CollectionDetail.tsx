@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { collectionSummary } from '../domain/ledger'
 import { today } from '../domain/date'
 import { formatEur } from '../domain/money'
+import { CloseCollectionDialog } from './CloseCollectionDialog'
 import { useRepo } from './RepoContext'
 import { useData } from './useData'
 
@@ -10,6 +11,7 @@ export function CollectionDetail({ id, onBack }: { id: string; onBack: () => voi
   const { data, reload } = useData()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [closing, setClosing] = useState(false)
   if (!data) return <p>Načítavam…</p>
   const c = data.collections.find((x) => x.id === id)
   if (!c) return <p>Zbierka sa nenašla.</p>
@@ -57,6 +59,14 @@ export function CollectionDetail({ id, onBack }: { id: string; onBack: () => voi
           </li>
         ))}
       </ul>
+      {!closed && !closing && <button onClick={() => setClosing(true)}>Uzatvoriť zbierku</button>}
+      {closing && (
+        <CloseCollectionDialog
+          collection={c} surplus={s.surplus} funds={data.funds}
+          onCancel={() => setClosing(false)}
+          onDone={() => { setClosing(false); void reload() }}
+        />
+      )}
     </section>
   )
 }

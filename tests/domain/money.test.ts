@@ -16,3 +16,9 @@ test('formatEur', () => {
   expect(formatEur(750)).toBe('7,50 €')
   expect(formatEur(-50)).toBe('-0,50 €')
 })
+
+test('centsToInput gives an editable decimal string', async () => {
+  const { centsToInput } = await import('../../src/domain/money')
+  expect(centsToInput(1000)).toBe('10,00')
+  expect(centsToInput(5)).toBe('0,05')
+})

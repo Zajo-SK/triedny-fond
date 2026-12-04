@@ -15,3 +15,8 @@ export function formatEur(cents: number): string {
   const rest = String(abs % 100).padStart(2, '0')
   return `${sign}${euros},${rest} €`
 }
+
+/** 1000 -> "10,00" (no currency sign), for prefilling inputs. */
+export function centsToInput(cents: number): string {
+  return `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`
+}
