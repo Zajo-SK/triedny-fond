@@ -3,6 +3,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // GitHub Pages serves the app under /<repo>/; set BASE_PATH=/triedny-fond/ in CI.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [
     react(),
     VitePWA({
@@ -13,7 +15,8 @@ export default defineConfig({
         short_name: 'Triedny fond',
         lang: 'sk',
         display: 'standalone',
-        start_url: '/',
+        start_url: '.',
+        scope: '.',
         background_color: '#f6f7f5',
         theme_color: '#2e7d5b',
         icons: [
