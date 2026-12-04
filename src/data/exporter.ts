@@ -1,4 +1,3 @@
-import JSZip from 'jszip'
 import { centsToInput } from '../domain/money'
 import type { Fund, Student, Tx } from '../domain/types'
 import type { Repo } from './repo'
@@ -31,6 +30,7 @@ export const defaultFetchBytes: FetchBytes = async (url) => new Uint8Array(await
 
 export async function buildExportZip(repo: Repo, fetchBytes: FetchBytes = defaultFetchBytes): Promise<Uint8Array> {
   const [funds, students, txs] = await Promise.all([repo.listFunds(), repo.listStudents(), repo.listTx()])
+  const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
   zip.file('pohyby.csv', buildCsv(txs, students, funds))
   zip.file('ziaci.csv', '﻿' + [row(['Meno', 'Archivovaný']), ...students.map((s) => row([s.name, s.archived ? 'áno' : 'nie']))].join('\r\n'))
