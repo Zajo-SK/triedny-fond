@@ -5,6 +5,8 @@ import { RepoProvider } from './RepoContext'
 import { Collections } from './Collections'
 import { Expenses } from './Expenses'
 import { Ledger } from './Ledger'
+import { Overview } from './Overview'
+import { Settings } from './Settings'
 import { Students } from './Students'
 
 export type AuthPort = {
@@ -13,7 +15,7 @@ export type AuthPort = {
   signOut(): Promise<void>
 }
 
-type Tab = 'zbierky' | 'vydavky' | 'fondy' | 'prehlad' | 'ziaci'
+type Tab = 'zbierky' | 'vydavky' | 'fondy' | 'prehlad' | 'ziaci' | 'nastavenia'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'zbierky', label: 'Zbierky' },
@@ -21,14 +23,16 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'fondy', label: 'Fondy' },
   { id: 'prehlad', label: 'Prehľad' },
   { id: 'ziaci', label: 'Žiaci' },
+  { id: 'nastavenia', label: 'Nastavenia' },
 ]
 
-const SCREENS: Record<Tab, () => ReactNode> = {
+const SCREENS: Record<Tab, (signOut: () => void) => ReactNode> = {
   zbierky: () => <Collections />,
   vydavky: () => <Expenses />,
   fondy: () => <Ledger />,
-  prehlad: () => null,
+  prehlad: () => <Overview />,
   ziaci: () => <Students />,
+  nastavenia: (signOut) => <Settings onSignOut={signOut} />,
 }
 
 export function App({ repo, auth }: { repo: Repo; auth: AuthPort }) {
@@ -44,16 +48,17 @@ export function App({ repo, auth }: { repo: Repo; auth: AuthPort }) {
     return <Login onSignIn={async (e, p) => { await auth.signIn(e, p); setSignedIn(true) }} />
   }
 
+  const signOut = async () => { await auth.signOut(); setSignedIn(false) }
+
   return (
     <RepoProvider repo={repo}>
-      <main>{SCREENS[tab]()}</main>
+      <main>{SCREENS[tab](signOut)}</main>
       <nav>
         {TABS.map((t) => (
           <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
             {t.label}
           </button>
         ))}
-        <button onClick={async () => { await auth.signOut(); setSignedIn(false) }}>Odhlásiť</button>
       </nav>
     </RepoProvider>
   )
