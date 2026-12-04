@@ -113,3 +113,10 @@ insert into funds (name, sort) values ('Tr. fond', 1), ('Terénne dni', 2);
 insert into storage.buckets (id, name, public) values ('receipts', 'receipts', false);
 create policy receipts_owner on storage.objects for all to authenticated
   using (bucket_id = 'receipts') with check (bucket_id = 'receipts');
+
+-- API access: only the signed-in owner (role "authenticated"); anonymous gets nothing.
+revoke all on all tables in schema public from anon;
+revoke all on all functions in schema public from anon;
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function close_collection(uuid, uuid, integer, date) to authenticated;
