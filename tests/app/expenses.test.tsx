@@ -78,3 +78,27 @@ test('an expense can be linked to an open collection', async () => {
   await fill(user, '3', false)
   await waitFor(async () => expect((await repo.listTx())[0]?.collectionId).toBe(c.id))
 })
+
+test('a double click on save creates only one expense', async () => {
+  const user = userEvent.setup()
+  const mem = createMemoryRepo()
+  const repo: Repo = { ...mem, addExpense: async (i) => { await new Promise((r) => setTimeout(r, 30)); return mem.addExpense(i) } }
+  renderWithRepo(<Expenses />, repo)
+  await user.type(await screen.findByLabelText('Suma'), '5')
+  await user.type(screen.getByLabelText('Popis'), 'Papier')
+  await user.dblClick(screen.getByRole('button', { name: 'Uložiť výdavok' }))
+  await waitFor(async () => expect(await mem.listTx()).toHaveLength(1))
+  await new Promise((r) => setTimeout(r, 80))
+  expect(await mem.listTx()).toHaveLength(1)
+})
+
+test('an empty date is rejected', async () => {
+  const user = userEvent.setup()
+  const { repo } = renderWithRepo(<Expenses />)
+  await user.type(await screen.findByLabelText('Suma'), '5')
+  await user.type(screen.getByLabelText('Popis'), 'Papier')
+  await user.clear(screen.getByLabelText('Dátum'))
+  await user.click(screen.getByRole('button', { name: 'Uložiť výdavok' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Zadaj dátum')
+  expect(await repo.listTx()).toHaveLength(0)
+})

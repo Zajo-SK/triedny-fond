@@ -104,3 +104,16 @@ test('in a closed collection the checkboxes are disabled', async () => {
   await user.click(await screen.findByRole('button', { name: /Výlet/ }))
   expect(await screen.findByRole('checkbox', { name: 'Anka' })).toBeDisabled()
 })
+
+test('a double click on "Založiť zbierku" creates only one collection', async () => {
+  const user = userEvent.setup()
+  const mem = createMemoryRepo()
+  await mem.addStudent('Anka')
+  const repo = { ...mem, createCollection: async (i: Parameters<typeof mem.createCollection>[0]) => { await new Promise((r) => setTimeout(r, 30)); return mem.createCollection(i) } }
+  renderWithRepo(<Collections />, repo)
+  await user.type(await screen.findByLabelText('Názov zbierky'), 'Divadlo')
+  await user.type(screen.getByLabelText('Suma na dieťa'), '3')
+  await user.dblClick(screen.getByRole('button', { name: 'Založiť zbierku' }))
+  await new Promise((r) => setTimeout(r, 100))
+  expect(await mem.listCollections()).toHaveLength(1)
+})

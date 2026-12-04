@@ -18,6 +18,7 @@ export function Ledger() {
   const [note, setNote] = useState('')
   const [incomeFund, setIncomeFund] = useState('')
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   if (!data) return <p>Načítavam…</p>
   const studentName = (id: string | null) => data.students.find((s) => s.id === id)?.name
@@ -25,16 +26,25 @@ export function Ledger() {
 
   async function addIncome(e: FormEvent) {
     e.preventDefault()
+    if (busy) return
     const cents = parseEuroInput(amount)
     if (cents === null) { setError('Zadaj platnú sumu, napr. 20'); return }
+    if (!date) { setError('Zadaj dátum'); return }
     setError('')
-    await repo.addIncome({
-      fundId: incomeFund || data!.funds[0].id, cents, date,
-      description: note.trim() || studentName(studentId || null) || 'Príjem',
-      studentId: studentId || null,
-    })
-    setAmount(''); setNote(''); setStudentId('')
-    await reload()
+    setBusy(true)
+    try {
+      await repo.addIncome({
+        fundId: incomeFund || data!.funds[0].id, cents, date,
+        description: note.trim() || studentName(studentId || null) || 'Príjem',
+        studentId: studentId || null,
+      })
+      setAmount(''); setNote(''); setStudentId('')
+      await reload()
+    } catch {
+      setError('Príjem sa nepodarilo uložiť, skús znova.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const rows = data.txs
@@ -73,7 +83,7 @@ export function Ledger() {
           </select>
         </label>
         {error && <p role="alert" className="error">{error}</p>}
-        <button type="submit">Pridať príjem</button>
+        <button type="submit" disabled={busy}>Pridať príjem</button>
       </form>
 
       <h2>Pohyby</h2>

@@ -34,6 +34,7 @@ export function Expenses() {
   const [fileKey, setFileKey] = useState(0)
   const [error, setError] = useState('')
   const [pending, setPending] = useState<{ txId: string; files: File[] } | null>(null)
+  const [busy, setBusy] = useState(false)
 
   if (!data) return <p>Načítavam…</p>
   const openCollections = data.collections.filter((c) => !c.closedAt)
@@ -53,17 +54,26 @@ export function Expenses() {
 
   async function save(e: FormEvent) {
     e.preventDefault()
+    if (busy) return
     const cents = parseEuroInput(amount)
     if (cents === null) { setError('Zadaj platnú sumu, napr. 12,40'); return }
     if (!description.trim()) { setError('Zadaj popis'); return }
+    if (!date) { setError('Zadaj dátum'); return }
     setError('')
-    const tx = await repo.addExpense({
-      fundId: fundId || data!.funds[0].id, cents, date, description: description.trim(),
-      collectionId: collectionId || null,
-    })
-    setAmount(''); setDescription(''); setFiles([]); setFileKey((k) => k + 1)
-    if (files.length) await upload(tx.id, files)
-    await reload()
+    setBusy(true)
+    try {
+      const tx = await repo.addExpense({
+        fundId: fundId || data!.funds[0].id, cents, date, description: description.trim(),
+        collectionId: collectionId || null,
+      })
+      setAmount(''); setDescription(''); setFiles([]); setFileKey((k) => k + 1)
+      if (files.length) await upload(tx.id, files)
+      await reload()
+    } catch {
+      setError('Výdavok sa nepodarilo uložiť, skús znova.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function remove(tx: Tx) {
@@ -107,7 +117,7 @@ export function Expenses() {
             onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
         </label>
         {error && <p role="alert" className="error">{error}</p>}
-        <button type="submit">Uložiť výdavok</button>
+        <button type="submit" disabled={busy}>Uložiť výdavok</button>
       </form>
       {pending && (
         <p role="status" className="error">

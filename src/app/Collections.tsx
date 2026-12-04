@@ -14,6 +14,7 @@ export function Collections() {
   const [fundId, setFundId] = useState('')
   const [excluded, setExcluded] = useState<string[]>([])
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   if (openId) {
     return <CollectionDetail id={openId} onBack={() => { setOpenId(null); void reload() }} />
@@ -24,17 +25,25 @@ export function Collections() {
 
   async function create(e: FormEvent) {
     e.preventDefault()
+    if (busy) return
     const cents = parseEuroInput(amount)
     if (!name.trim()) { setError('Zadaj názov zbierky'); return }
     if (cents === null) { setError('Zadaj platnú sumu, napr. 7,50'); return }
     const studentIds = active.filter((s) => !excluded.includes(s.id)).map((s) => s.id)
     if (studentIds.length === 0) { setError('Vyber aspoň jedného žiaka'); return }
     setError('')
-    await repo.createCollection({
-      name: name.trim(), centsPerChild: cents, fundId: fundId || data!.funds[1].id, studentIds,
-    })
-    setName(''); setAmount(''); setExcluded([])
-    await reload()
+    setBusy(true)
+    try {
+      await repo.createCollection({
+        name: name.trim(), centsPerChild: cents, fundId: fundId || data!.funds[1].id, studentIds,
+      })
+      setName(''); setAmount(''); setExcluded([])
+      await reload()
+    } catch {
+      setError('Zbierku sa nepodarilo založiť, skús znova.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const open = data.collections.filter((c) => !c.closedAt)
@@ -76,7 +85,7 @@ export function Collections() {
           ))}
         </fieldset>
         {error && <p role="alert" className="error">{error}</p>}
-        <button type="submit">Založiť zbierku</button>
+        <button type="submit" disabled={busy}>Založiť zbierku</button>
       </form>
       <h2>Otvorené</h2>
       <ul>{open.map(row)}</ul>

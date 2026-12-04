@@ -60,10 +60,13 @@ export function createSupabaseRepo(db: SupabaseClient): Repo {
       if (c.closed_at) throw new Error('collection-closed')
       if (!toCollection(c).studentIds.includes(studentId)) throw new Error('not-participant')
       if (paid) {
-        ok(await db.from('transactions').upsert({
+        // Plain insert: the unique index is partial (where source = 'payment'), so ON CONFLICT cannot target it.
+        // A duplicate (double click) is reported as 23505 and simply ignored.
+        const ins = await db.from('transactions').insert({
           fund_id: c.fund_id, kind: 'income', cents: c.cents_per_child, date, description: c.name,
           student_id: studentId, collection_id: collectionId, source: 'payment',
-        }, { onConflict: 'collection_id,student_id', ignoreDuplicates: true }))
+        })
+        if (ins.error && ins.error.code !== '23505') throw new Error(ins.error.message)
       } else {
         ok(await db.from('transactions').delete()
           .eq('collection_id', collectionId).eq('student_id', studentId).eq('source', 'payment'))

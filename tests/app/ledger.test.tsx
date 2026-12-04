@@ -73,3 +73,19 @@ test('invalid income amount is rejected', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Zadaj platnú sumu')
   expect(await repo.listTx()).toHaveLength(0)
 })
+
+test('income: empty date is rejected and a double click adds only one income', async () => {
+  const user = userEvent.setup()
+  const mem = createMemoryRepo()
+  const repo = { ...mem, addIncome: async (i: Parameters<typeof mem.addIncome>[0]) => { await new Promise((r) => setTimeout(r, 30)); return mem.addIncome(i) } }
+  renderWithRepo(<Ledger />, repo)
+  await user.type(await screen.findByLabelText('Suma príjmu'), '20')
+  await user.clear(screen.getByLabelText('Dátum príjmu'))
+  await user.click(screen.getByRole('button', { name: 'Pridať príjem' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Zadaj dátum')
+  expect(await mem.listTx()).toHaveLength(0)
+  await user.type(screen.getByLabelText('Dátum príjmu'), '2026-12-04')
+  await user.dblClick(screen.getByRole('button', { name: 'Pridať príjem' }))
+  await new Promise((r) => setTimeout(r, 100))
+  expect(await mem.listTx()).toHaveLength(1)
+})
