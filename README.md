@@ -19,9 +19,9 @@ npm run build          # produkčný build do dist/
 3. Authentication → Users → **Add user → Create new user** (tvoj e-mail a heslo, „Auto Confirm User"). Je to jediný účet, ktorý sa vie prihlásiť.
 4. Voliteľná kontrola databázovej logiky: obsah `supabase/tests/db_logic.sql` spusti v SQL Editore. Chyba `TEST-OK` znamená, že všetko prešlo (test sa na konci sám vráti späť a nezanechá žiadne údaje).
 
-## Nasadenie (napr. Cloudflare Pages)
+## Nasadenie
 
-Build command `npm run build`, výstup `dist`. Premenné prostredia: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable kľúč je verejný, dáta chráni prihlásenie a RLS). Po nasadení otvor adresu v telefóne a „Pridať na plochu".
+Appka beží na GitHub Pages: https://zajo-sk.github.io/triedny-fond/ . Každý push do `main` spustí workflow `.github/workflows/deploy.yml` (testy, build, nasadenie). Premenné `VITE_SUPABASE_URL` a `VITE_SUPABASE_ANON_KEY` sú v repozitári nastavené ako Actions variables (publishable kľúč je verejný, dáta chráni prihlásenie a RLS). Na telefóne otvor adresu a „Pridať na plochu".
 
 ## Záloha
 
