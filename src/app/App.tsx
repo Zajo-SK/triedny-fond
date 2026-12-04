@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { Repo } from '../data/repo'
 import { Login } from './Login'
 import { RepoProvider } from './RepoContext'
+import { Collections } from './Collections'
 import { Students } from './Students'
 
 export type AuthPort = {
@@ -21,7 +22,7 @@ const TABS: { id: Tab; label: string }[] = [
 ]
 
 const SCREENS: Record<Tab, () => ReactNode> = {
-  zbierky: () => null,
+  zbierky: () => <Collections />,
   vydavky: () => null,
   fondy: () => null,
   prehlad: () => null,
