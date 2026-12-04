@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { Repo } from '../data/repo'
 import { Login } from './Login'
 import { RepoProvider } from './RepoContext'
+import { Students } from './Students'
 
 export type AuthPort = {
   session(): Promise<boolean>
@@ -24,7 +25,7 @@ const SCREENS: Record<Tab, () => ReactNode> = {
   vydavky: () => null,
   fondy: () => null,
   prehlad: () => null,
-  ziaci: () => null,
+  ziaci: () => <Students />,
 }
 
 export function App({ repo, auth }: { repo: Repo; auth: AuthPort }) {
