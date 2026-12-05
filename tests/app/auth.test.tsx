@@ -22,8 +22,8 @@ test('successful sign-in shows the navigation', async () => {
   await user.type(screen.getByLabelText('Heslo'), 'x')
   await user.click(screen.getByRole('button', { name: 'Prihlásiť' }))
   const nav = await screen.findByRole('navigation')
+  expect(nav).toHaveTextContent('Domov')
   expect(nav).toHaveTextContent('Zbierky')
-  expect(nav).toHaveTextContent('Výdavky')
 })
 
 test('wrong password shows a Slovak error', async () => {

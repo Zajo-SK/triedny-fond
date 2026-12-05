@@ -5,10 +5,10 @@ import { CollectionDetail } from './CollectionDetail'
 import { useRepo } from './RepoContext'
 import { useData } from './useData'
 
-export function Collections() {
+export function Collections({ initialOpenId = null }: { initialOpenId?: string | null }) {
   const repo = useRepo()
   const { data, reload } = useData()
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(initialOpenId)
   const [name, setName] = useState('')
   const [amount, setAmount] = useState('')
   const [fundId, setFundId] = useState('')
