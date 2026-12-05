@@ -6,7 +6,7 @@ import { Ledger } from './Ledger'
 import { Login } from './Login'
 import { More } from './More'
 import { RepoProvider } from './RepoContext'
-import { Sheet } from './ui/Sheet'
+import { ExpenseFab } from './ExpenseFab'
 
 export type AuthPort = {
   session(): Promise<boolean>
@@ -28,7 +28,6 @@ export function App({ repo, auth }: { repo: Repo; auth: AuthPort }) {
   const [tab, setTab] = useState<Tab>('domov')
   const [version, setVersion] = useState(0)
   const [openCollectionId, setOpenCollectionId] = useState<string | null>(null)
-  const [addingExpense, setAddingExpense] = useState(false)
 
   useEffect(() => {
     auth.session().then(setSignedIn)
@@ -50,12 +49,7 @@ export function App({ repo, auth }: { repo: Repo; auth: AuthPort }) {
         {tab === 'peniaze' && <Ledger />}
         {tab === 'viac' && <More onSignOut={signOut} />}
       </main>
-      {tab !== 'viac' && <button className="fab" onClick={() => setAddingExpense(true)}>＋ Výdavok 📷</button>}
-      {addingExpense && (
-        <Sheet title="Nový výdavok" onClose={() => { setAddingExpense(false); setVersion((v) => v + 1) }}>
-          <p className="muted">Formulár sa doplní v ďalšom kroku.</p>
-        </Sheet>
-      )}
+      {tab !== 'viac' && <ExpenseFab onSaved={() => setVersion((v) => v + 1)} />}
       <nav>
         {TABS.map((t) => (
           <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}>
