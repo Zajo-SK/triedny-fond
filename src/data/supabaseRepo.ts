@@ -16,7 +16,7 @@ const toTx = (r: Row): Tx => ({
 })
 const toStudent = (r: Row): Student => ({ id: r.id, name: r.name, archived: r.archived })
 const toCollection = (r: Row): Collection => ({
-  id: r.id, name: r.name, centsPerChild: r.cents_per_child, fundId: r.fund_id, closedAt: r.closed_at,
+  id: r.id, name: r.name, centsPerChild: r.cents_per_child, fundId: r.fund_id, closedAt: r.closed_at, createdAt: r.created_at ?? new Date().toISOString(),
   studentIds: (r.collection_students ?? []).map((x: Row) => x.student_id),
 })
 

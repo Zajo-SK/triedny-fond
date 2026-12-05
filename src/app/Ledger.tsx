@@ -1,19 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { today } from '../domain/date'
 import { fundBalance } from '../domain/ledger'
 import { formatEur, parseEuroInput } from '../domain/money'
 import type { Tx } from '../domain/types'
 import { ExpenseSheet } from './ExpenseSheet'
+import { ReceiptMark } from './ReceiptMark'
 import { useRepo } from './RepoContext'
 import { Sheet } from './ui/Sheet'
 import { useData } from './useData'
-
-function ReceiptMark({ txId }: { txId: string }) {
-  const repo = useRepo()
-  const [has, setHas] = useState(false)
-  useEffect(() => { void repo.listReceipts(txId).then((r) => setHas(r.length > 0)) }, [repo, txId])
-  return has ? <span aria-label="Má doklad" role="img">📎</span> : null
-}
 
 export function Ledger() {
   const repo = useRepo()

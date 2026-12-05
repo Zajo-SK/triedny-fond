@@ -34,7 +34,7 @@ export function createMemoryRepo(): Repo {
 
     async listCollections() { return collections.map((c) => ({ ...c, studentIds: [...c.studentIds] })) },
     async createCollection(i) {
-      const c: Collection = { id: uid(), closedAt: null, ...i, studentIds: [...i.studentIds] }
+      const c: Collection = { id: uid(), closedAt: null, createdAt: new Date().toISOString(), ...i, studentIds: [...i.studentIds] }
       collections.push(c)
       return { ...c }
     },

@@ -19,6 +19,7 @@ export type Collection = {
   centsPerChild: number
   fundId: string
   closedAt: string | null
+  createdAt: string // ISO timestamp
   studentIds: string[]
 }
 

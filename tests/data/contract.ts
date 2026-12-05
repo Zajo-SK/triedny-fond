@@ -16,6 +16,15 @@ export function runRepoContract(label: string, make: () => Promise<Repo> | Repo)
       return { repo, trFund: a, teFund: b, students, c }
     }
 
+    test('collections carry a createdAt and later ones sort after earlier ones', async () => {
+      const { repo, trFund, students } = await setup(1)
+      await repo.createCollection({ name: 'Druhá', centsPerChild: 100, fundId: trFund.id, studentIds: [students[0].id] })
+      const list = await repo.listCollections()
+      expect(list.every((c) => typeof c.createdAt === 'string' && c.createdAt.length > 0)).toBe(true)
+      const sorted = [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      expect(sorted.map((c) => c.name)).toEqual(['Výlet', 'Druhá'])
+    })
+
     test('has two funds', async () => {
       const repo = await make()
       expect((await repo.listFunds()).map((f) => f.name)).toEqual(['Tr. fond', 'Terénne dni'])

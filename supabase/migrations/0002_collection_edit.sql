@@ -1,4 +1,7 @@
 -- Editing and deleting collections: rules enforced in the database, not only in the UI.
+-- Also: creation time, so the home screen can show the newest open collection.
+
+alter table collections add column created_at timestamptz not null default now();
 
 create function guard_collection_update() returns trigger language plpgsql as $$
 begin

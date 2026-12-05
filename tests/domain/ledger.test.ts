@@ -14,7 +14,7 @@ const tx = (p: Partial<Tx>): Tx => ({
 })
 const ids = (k: number) => Array.from({ length: k }, (_, i) => `s${i}`)
 const coll = (studentIds: string[]): Collection => ({
-  id: 'c1', name: 'Výlet', centsPerChild: 750, fundId: 'te', closedAt: null, studentIds,
+  id: 'c1', name: 'Výlet', centsPerChild: 750, fundId: 'te', closedAt: null, createdAt: '2026-12-01T00:00:00Z', studentIds,
 })
 const payments = (studentIds: string[]) =>
   studentIds.map((s) => tx({ fundId: 'te', cents: 750, studentId: s, collectionId: 'c1', source: 'payment' }))
