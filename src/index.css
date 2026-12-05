@@ -133,3 +133,5 @@ nav button[aria-current='page'] { color: #fff; background: linear-gradient(135de
 .grow { flex: 1 1 auto; }
 li .row-btn { display: flex; align-items: center; gap: 10px; width: 100%; background: transparent; padding: 0; min-height: 0; text-align: left; font-weight: 400; flex-wrap: wrap; }
 li:has(> .row-btn) { padding: 12px 14px; }
+.collection-row { display: grid !important; gap: 4px; }
+.collection-row .progress { margin: 0; }

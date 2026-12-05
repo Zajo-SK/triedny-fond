@@ -43,3 +43,15 @@ test('the expense button opens the new-expense dialog', async () => {
   await user.click(screen.getByRole('button', { name: /Výdavok/ }))
   expect(screen.getByRole('dialog', { name: 'Nový výdavok' })).toBeInTheDocument()
 })
+
+test('Detail on Domov opens that collection in Zbierky', async () => {
+  const user = userEvent.setup()
+  const repo = createMemoryRepo()
+  const [, te] = await repo.listFunds()
+  const a = await repo.addStudent('Anka')
+  await repo.createCollection({ name: 'Výlet', centsPerChild: 750, fundId: te.id, studentIds: [a.id] })
+  render(<App repo={repo} auth={auth(true)} />)
+  await user.click(await screen.findByRole('button', { name: 'Detail' }))
+  expect(await screen.findByRole('button', { name: '← Späť' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: /Výlet/ })).toBeInTheDocument()
+})

@@ -3,6 +3,7 @@ import { today } from '../domain/date'
 import { centsToInput, formatEur, parseEuroInput } from '../domain/money'
 import type { Collection, Fund } from '../domain/types'
 import { useRepo } from './RepoContext'
+import { Sheet } from './ui/Sheet'
 
 export function CloseCollectionDialog(props: {
   collection: Collection
@@ -41,8 +42,7 @@ export function CloseCollectionDialog(props: {
   }
 
   return (
-    <div role="dialog" aria-label="Uzatvorenie zbierky">
-      <h2>Uzatvoriť zbierku</h2>
+    <Sheet title="Uzatvorenie zbierky" onClose={props.onCancel}>
       <p>Zvyšok zbierky: {formatEur(surplus)}</p>
       {surplus > 0 && (
         <>
@@ -61,6 +61,6 @@ export function CloseCollectionDialog(props: {
       </button>
       <button onClick={props.onCancel}>Zrušiť</button>
       {error && <p role="alert" className="error">{error}</p>}
-    </div>
+    </Sheet>
   )
 }

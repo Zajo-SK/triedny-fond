@@ -3,6 +3,7 @@ import { collectionSummary } from '../domain/ledger'
 import { formatEur, parseEuroInput } from '../domain/money'
 import { CollectionDetail } from './CollectionDetail'
 import { useRepo } from './RepoContext'
+import { Sheet } from './ui/Sheet'
 import { useData } from './useData'
 
 export function Collections({ initialOpenId = null }: { initialOpenId?: string | null }) {
@@ -15,6 +16,7 @@ export function Collections({ initialOpenId = null }: { initialOpenId?: string |
   const [excluded, setExcluded] = useState<string[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [creating, setCreating] = useState(false)
 
   if (openId) {
     return <CollectionDetail id={openId} onBack={() => { setOpenId(null); void reload() }} />
@@ -38,6 +40,7 @@ export function Collections({ initialOpenId = null }: { initialOpenId?: string |
         name: name.trim(), centsPerChild: cents, fundId: fundId || data!.funds[1].id, studentIds,
       })
       setName(''); setAmount(''); setExcluded([])
+      setCreating(false)
       await reload()
     } catch {
       setError('Zbierku sa nepodarilo založiť, skús znova.')
@@ -52,8 +55,9 @@ export function Collections({ initialOpenId = null }: { initialOpenId?: string |
     const s = collectionSummary(c, data.txs)
     return (
       <li key={c.id}>
-        <button onClick={() => setOpenId(c.id)}>
-          {c.name} – {formatEur(s.collected)} z {formatEur(s.expected)}
+        <button className="row-btn collection-row" onClick={() => setOpenId(c.id)}>
+          <span className="grow">{c.name} – {formatEur(s.collected)} z {formatEur(s.expected)}</span>
+          <span className="progress"><i style={{ width: `${s.expected > 0 ? Math.min(100, Math.round((s.collected / s.expected) * 100)) : 0}%` }} /></span>
         </button>
       </li>
     )
@@ -61,35 +65,42 @@ export function Collections({ initialOpenId = null }: { initialOpenId?: string |
 
   return (
     <section aria-label="Zbierky">
-      <h1>Zbierky</h1>
-      <form onSubmit={create}>
-        <label>Názov zbierky<input value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label>Suma na dieťa<input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
-        <label>
-          Fond
-          <select value={fundId || data.funds[1]?.id} onChange={(e) => setFundId(e.target.value)}>
-            {data.funds.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-          </select>
-        </label>
-        <fieldset>
-          <legend>Zúčastnení žiaci</legend>
-          {active.map((s) => (
-            <label key={s.id}>
-              <input
-                type="checkbox"
-                checked={!excluded.includes(s.id)}
-                onChange={(e) => setExcluded(e.target.checked ? excluded.filter((x) => x !== s.id) : [...excluded, s.id])}
-              />
-              {s.name}
-            </label>
-          ))}
-        </fieldset>
-        {error && <p role="alert" className="error">{error}</p>}
-        <button type="submit" disabled={busy}>Založiť zbierku</button>
-      </form>
+      <div className="head-row">
+        <h1>Zbierky</h1>
+        <button onClick={() => setCreating(true)}>＋ Nová zbierka</button>
+      </div>
       <h2>Otvorené</h2>
-      <ul>{open.map(row)}</ul>
+      <ul>{open.map(row)}{open.length === 0 && <li className="empty">Žiadna otvorená zbierka.</li>}</ul>
       {closed.length > 0 && (<><h2>Uzatvorené</h2><ul>{closed.map(row)}</ul></>)}
+      {creating && (
+        <Sheet title="Nová zbierka" onClose={() => setCreating(false)}>
+        <form onSubmit={create}>
+          <label>Názov zbierky<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label>Suma na dieťa<input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+          <label>
+            Fond
+            <select value={fundId || data.funds[1]?.id} onChange={(e) => setFundId(e.target.value)}>
+              {data.funds.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+            </select>
+          </label>
+          <fieldset>
+            <legend>Zúčastnení žiaci</legend>
+            {active.map((s) => (
+              <label key={s.id}>
+                <input
+                  type="checkbox"
+                  checked={!excluded.includes(s.id)}
+                  onChange={(e) => setExcluded(e.target.checked ? excluded.filter((x) => x !== s.id) : [...excluded, s.id])}
+                />
+                {s.name}
+              </label>
+            ))}
+          </fieldset>
+          {error && <p role="alert" className="error">{error}</p>}
+          <button type="submit" disabled={busy}>Založiť zbierku</button>
+        </form>
+        </Sheet>
+      )}
     </section>
   )
 }
