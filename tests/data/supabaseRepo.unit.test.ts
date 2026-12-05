@@ -7,7 +7,7 @@ function stub(results: Record<string, { data?: unknown; error?: { code?: string;
   const from = (table: string) => {
     let first = ''
     const q: Record<string, unknown> = {}
-    for (const op of ['select', 'insert', 'upsert', 'delete', 'update', 'eq', 'single', 'maybeSingle', 'order']) {
+    for (const op of ['select', 'insert', 'upsert', 'delete', 'update', 'eq', 'single', 'maybeSingle', 'order', 'in', 'limit']) {
       q[op] = () => {
         if (!first) first = op
         calls.push(`${table}.${op}`)
@@ -41,4 +41,24 @@ test('setPayment(true) still surfaces other insert errors', async () => {
     'transactions.insert': { error: { code: 'P0001', message: 'collection-closed' } },
   })
   await expect(createSupabaseRepo(db).setPayment('c1', 's1', true, '2026-12-04')).rejects.toThrow('collection-closed')
+})
+
+test('updateCollection rejects a price change after a payment without writing (has-payments)', async () => {
+  const { db, calls } = stub({
+    'collections.select': { data: collection },
+    'transactions.select': { data: [{ id: 't1', student_id: 's1' }] },
+  })
+  await expect(createSupabaseRepo(db).updateCollection('c1', {
+    name: 'Výlet', centsPerChild: 800, fundId: 'f1', studentIds: ['s1'],
+  })).rejects.toThrow('has-payments')
+  expect(calls).not.toContain('collections.update')
+  expect(calls).not.toContain('collection_students.insert')
+})
+
+test('deleteCollection rejects when any transaction exists without deleting (has-transactions)', async () => {
+  const { db, calls } = stub({
+    'transactions.select': { data: [{ id: 't1' }] },
+  })
+  await expect(createSupabaseRepo(db).deleteCollection('c1')).rejects.toThrow('has-transactions')
+  expect(calls).not.toContain('collections.delete')
 })

@@ -14,6 +14,11 @@ export interface Repo {
 
   listCollections(): Promise<Collection[]>
   createCollection(i: { name: string; centsPerChild: number; fundId: string; studentIds: string[] }): Promise<Collection>
+  /** Full replacement. Errors: 'collection-closed' | 'has-payments' (amount/fund change after a payment)
+   *  | 'student-paid' (removed student has paid) | 'invalid'. */
+  updateCollection(id: string, patch: { name: string; centsPerChild: number; fundId: string; studentIds: string[] }): Promise<Collection>
+  /** Error 'has-transactions' when any payment, expense or transfer references the collection. */
+  deleteCollection(id: string): Promise<void>
 
   listTx(): Promise<Tx[]>
   /** Idempotent. Un-paying in a closed collection throws Error('collection-closed'). */

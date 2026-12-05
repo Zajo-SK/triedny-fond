@@ -52,6 +52,28 @@ export function createSupabaseRepo(db: SupabaseClient): Repo {
       return toCollection({ ...row, collection_students: i.studentIds.map((student_id) => ({ student_id })) })
     },
 
+    async updateCollection(id, patch) {
+      if (!patch.name.trim() || !Number.isInteger(patch.centsPerChild) || patch.centsPerChild <= 0 || patch.studentIds.length === 0) {
+        throw new Error('invalid')
+      }
+      const c = toCollection(ok(await db.from('collections').select('*, collection_students(student_id)').eq('id', id).single()))
+      if (c.closedAt) throw new Error('collection-closed')
+      const paid: Row[] = ok(await db.from('transactions').select('id, student_id').eq('collection_id', id).eq('source', 'payment')) ?? []
+      if (paid.length && (patch.centsPerChild !== c.centsPerChild || patch.fundId !== c.fundId)) throw new Error('has-payments')
+      if (paid.some((t) => t.student_id && !patch.studentIds.includes(t.student_id))) throw new Error('student-paid')
+      ok(await db.from('collections').update({ name: patch.name.trim(), cents_per_child: patch.centsPerChild, fund_id: patch.fundId }).eq('id', id))
+      const added = patch.studentIds.filter((s) => !c.studentIds.includes(s))
+      const removed = c.studentIds.filter((s) => !patch.studentIds.includes(s))
+      if (added.length) ok(await db.from('collection_students').insert(added.map((student_id) => ({ collection_id: id, student_id }))))
+      if (removed.length) ok(await db.from('collection_students').delete().eq('collection_id', id).in('student_id', removed))
+      return { ...c, name: patch.name.trim(), centsPerChild: patch.centsPerChild, fundId: patch.fundId, studentIds: [...patch.studentIds] }
+    },
+    async deleteCollection(id) {
+      const used: Row[] = ok(await db.from('transactions').select('id').eq('collection_id', id).limit(1)) ?? []
+      if (used.length) throw new Error('has-transactions')
+      ok(await db.from('collections').delete().eq('id', id))
+    },
+
     async listTx() {
       return ok(await db.from('transactions').select('*').order('date').order('created_at')).map((r: Row) => toTx(r))
     },

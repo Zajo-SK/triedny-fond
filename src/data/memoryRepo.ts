@@ -39,6 +39,25 @@ export function createMemoryRepo(): Repo {
       return { ...c }
     },
 
+    async updateCollection(id, patch) {
+      const c = getCollection(id)
+      if (c.closedAt) throw new Error('collection-closed')
+      if (!patch.name.trim() || !Number.isInteger(patch.centsPerChild) || patch.centsPerChild <= 0 || patch.studentIds.length === 0) {
+        throw new Error('invalid')
+      }
+      const paid = txs.filter((t) => t.collectionId === id && t.source === 'payment')
+      if (paid.length && (patch.centsPerChild !== c.centsPerChild || patch.fundId !== c.fundId)) throw new Error('has-payments')
+      if (paid.some((t) => t.studentId && !patch.studentIds.includes(t.studentId))) throw new Error('student-paid')
+      const next: Collection = { ...c, name: patch.name.trim(), centsPerChild: patch.centsPerChild, fundId: patch.fundId, studentIds: [...patch.studentIds] }
+      collections = collections.map((x) => (x.id === id ? next : x))
+      return { ...next, studentIds: [...next.studentIds] }
+    },
+    async deleteCollection(id) {
+      getCollection(id)
+      if (txs.some((t) => t.collectionId === id)) throw new Error('has-transactions')
+      collections = collections.filter((x) => x.id !== id)
+    },
+
     async listTx() { return txs.map((t) => ({ ...t })) },
     async setPayment(collectionId, studentId, paid, date) {
       const c = getCollection(collectionId)

@@ -52,5 +52,28 @@ begin
   insert into collections (name, cents_per_child, fund_id) values ('Druhá', 500, te) returning id into c2;
   perform close_collection(c2, null, null, current_date);
 
+  -- editing rules (migration 0002)
+  begin update collections set name = 'X' where id = c; raise exception 'FAIL: closed edit accepted';
+  exception when others then if sqlerrm <> 'collection-closed' then raise exception 'FAIL closed edit got %', sqlerrm; end if; end;
+  insert into collections (name, cents_per_child, fund_id) values ('Tretia', 500, te) returning id into c3;
+  insert into collection_students select c3, unnest(ids[1:3]);
+  update collections set cents_per_child = 600 where id = c3;  -- no payments yet: allowed
+  insert into transactions (fund_id, kind, cents, date, student_id, collection_id, source)
+    values (te, 'income', 600, current_date, ids[1], c3, 'payment');
+  update collections set name = 'Tretia 2' where id = c3;      -- rename always allowed
+  begin update collections set cents_per_child = 700 where id = c3; raise exception 'FAIL: price change after payment';
+  exception when others then if sqlerrm <> 'has-payments' then raise exception 'FAIL has-payments got %', sqlerrm; end if; end;
+  begin update collections set fund_id = tr where id = c3; raise exception 'FAIL: fund change after payment';
+  exception when others then if sqlerrm <> 'has-payments' then raise exception 'FAIL fund has-payments got %', sqlerrm; end if; end;
+  begin delete from collection_students where collection_id = c3 and student_id = ids[1]; raise exception 'FAIL: paid student removed';
+  exception when others then if sqlerrm <> 'student-paid' then raise exception 'FAIL student-paid got %', sqlerrm; end if; end;
+  delete from collection_students where collection_id = c3 and student_id = ids[2];  -- unpaid: allowed
+  begin delete from collections where id = c3; raise exception 'FAIL: delete with payment';
+  exception when others then if sqlerrm <> 'has-transactions' then raise exception 'FAIL has-transactions got %', sqlerrm; end if; end;
+  insert into collections (name, cents_per_child, fund_id) values ('Prázdna', 500, te) returning id into c4;
+  insert into collection_students select c4, unnest(ids[1:2]);
+  delete from collections where id = c4;                      -- empty: allowed, links cascade
+  if exists (select 1 from collections where id = c4) then raise exception 'FAIL: empty not deleted'; end if;
+
   raise exception 'TEST-OK';
 end $$;
