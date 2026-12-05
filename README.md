@@ -14,7 +14,7 @@ npm run build          # produkčný build do dist/
 
 ## Supabase (jednorazové nastavenie)
 
-1. Vytvor projekt, v SQL Editore spusti `supabase/migrations/0001_init.sql`.
+1. Vytvor projekt, v SQL Editore spusti postupne `supabase/migrations/0001_init.sql` a `supabase/migrations/0002_collection_edit.sql` (úprava a mazanie zbierky, čas vzniku zbierky).
 2. Authentication → Sign In / Providers → **vypni „Allow new users to sign up"**.
 3. Authentication → Users → **Add user → Create new user** (tvoj e-mail a heslo, „Auto Confirm User"). Je to jediný účet, ktorý sa vie prihlásiť.
 4. Voliteľná kontrola databázovej logiky: obsah `supabase/tests/db_logic.sql` spusti v SQL Editore. Chyba `TEST-OK` znamená, že všetko prešlo (test sa na konci sám vráti späť a nezanechá žiadne údaje).

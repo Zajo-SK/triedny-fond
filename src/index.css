@@ -136,3 +136,9 @@ li:has(> .row-btn) { padding: 12px 14px; }
 .collection-row { display: grid !important; gap: 4px; }
 .collection-row .progress { margin: 0; }
 .menu-btn { display: block; width: 100%; text-align: left; min-height: 56px; font-size: 1.05rem; }
+li > .amount, li .row-btn > .amount { flex: 0 0 auto; min-width: 5.2em; }
+li > .grow, li .row-btn > .grow { flex: 1 1 0; text-align: left; }
+li > small, li .row-btn > small { flex: 0 0 auto; }
+.bubble { border: 1px solid var(--line); }
+.bubble[aria-pressed='true'] { border-color: var(--in); }
+ul + button, .bubbles + button { margin-top: 14px; }
