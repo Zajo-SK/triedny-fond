@@ -7,6 +7,7 @@ export function Students() {
   const [students, setStudents] = useState<Student[]>([])
   const [name, setName] = useState('')
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
 
   const reload = useCallback(async () => setStudents(await repo.listStudents()), [repo])
@@ -14,11 +15,17 @@ export function Students() {
 
   async function add(e: FormEvent) {
     e.preventDefault()
+    if (busy) return
     if (!name.trim()) { setError('Zadaj meno žiaka'); return }
     setError('')
-    await repo.addStudent(name.trim())
-    setName('')
-    await reload()
+    setBusy(true)
+    try {
+      await repo.addStudent(name.trim())
+      setName('')
+      await reload()
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function saveRename(e: FormEvent) {
@@ -45,7 +52,7 @@ export function Students() {
           Meno žiaka
           <input value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <button type="submit">Pridať</button>
+        <button type="submit" disabled={busy}>Pridať</button>
         {error && <p role="alert" className="error">{error}</p>}
       </form>
       <ul>

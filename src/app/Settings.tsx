@@ -40,8 +40,8 @@ export function Settings(props: {
       <p>Záloha: stiahne tabuľky pohybov a žiakov a všetky fotky dokladov v jednom súbore.</p>
       <button onClick={exportAll} disabled={busy}>Stiahnuť všetky údaje</button>
       {error && <p role="alert" className="error">{error}</p>}
-      <hr />
-      <button onClick={props.onSignOut}>Odhlásiť</button>
+      <h2>Účet</h2>
+      <button className="danger" onClick={props.onSignOut}>Odhlásiť</button>
     </section>
   )
 }

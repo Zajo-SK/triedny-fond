@@ -10,8 +10,8 @@ export function More({ onSignOut }: { onSignOut: () => void }) {
     <section aria-label="Viac">
       <h1>Viac</h1>
       <ul>
-        <li><button onClick={() => setPage('ziaci')}>Žiaci</button></li>
-        <li><button onClick={() => setPage('nastavenia')}>Nastavenia</button></li>
+        <li><button className="menu-btn" onClick={() => setPage('ziaci')}><span aria-hidden>👧</span> Žiaci</button></li>
+        <li><button className="menu-btn" onClick={() => setPage('nastavenia')}><span aria-hidden>⚙️</span> Nastavenia</button></li>
       </ul>
     </section>
   )

@@ -135,3 +135,4 @@ li .row-btn { display: flex; align-items: center; gap: 10px; width: 100%; backgr
 li:has(> .row-btn) { padding: 12px 14px; }
 .collection-row { display: grid !important; gap: 4px; }
 .collection-row .progress { margin: 0; }
+.menu-btn { display: block; width: 100%; text-align: left; min-height: 56px; font-size: 1.05rem; }
