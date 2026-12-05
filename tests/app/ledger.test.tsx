@@ -56,6 +56,7 @@ test('adding a manual income from a student updates the balance', async () => {
   const user = userEvent.setup()
   const { repo, tr, a } = await seed()
   renderWithRepo(<Ledger />, repo)
+  await user.click(await screen.findByRole('button', { name: '＋ Príjem' }))
   await user.type(await screen.findByLabelText('Suma príjmu'), '20')
   await user.selectOptions(screen.getByLabelText('Od koho'), a.id)
   await user.click(screen.getByRole('button', { name: 'Pridať príjem' }))
@@ -68,6 +69,7 @@ test('invalid income amount is rejected', async () => {
   const user = userEvent.setup()
   const { repo } = await seed()
   renderWithRepo(<Ledger />, repo)
+  await user.click(await screen.findByRole('button', { name: '＋ Príjem' }))
   await user.type(await screen.findByLabelText('Suma príjmu'), '-5')
   await user.click(screen.getByRole('button', { name: 'Pridať príjem' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Zadaj platnú sumu')
@@ -79,6 +81,7 @@ test('income: empty date is rejected and a double click adds only one income', a
   const mem = createMemoryRepo()
   const repo = { ...mem, addIncome: async (i: Parameters<typeof mem.addIncome>[0]) => { await new Promise((r) => setTimeout(r, 30)); return mem.addIncome(i) } }
   renderWithRepo(<Ledger />, repo)
+  await user.click(await screen.findByRole('button', { name: '＋ Príjem' }))
   await user.type(await screen.findByLabelText('Suma príjmu'), '20')
   await user.clear(screen.getByLabelText('Dátum príjmu'))
   await user.click(screen.getByRole('button', { name: 'Pridať príjem' }))

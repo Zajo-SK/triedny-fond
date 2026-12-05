@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Repo } from '../data/repo'
 import { Collections } from './Collections'
 import { Home } from './Home'
-import { Ledger } from './Ledger'
+import { Money } from './Money'
 import { Login } from './Login'
 import { More } from './More'
 import { RepoProvider } from './RepoContext'
@@ -46,7 +46,7 @@ export function App({ repo, auth }: { repo: Repo; auth: AuthPort }) {
       <main key={`${tab}-${version}-${openCollectionId}`}>
         {tab === 'domov' && <Home onOpenCollection={(id) => { setOpenCollectionId(id); setTab('zbierky') }} />}
         {tab === 'zbierky' && <Collections initialOpenId={openCollectionId} />}
-        {tab === 'peniaze' && <Ledger />}
+        {tab === 'peniaze' && <Money />}
         {tab === 'viac' && <More onSignOut={signOut} />}
       </main>
       {tab !== 'viac' && <ExpenseFab onSaved={() => setVersion((v) => v + 1)} />}

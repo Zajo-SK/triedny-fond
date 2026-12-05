@@ -14,7 +14,6 @@ export function Overview() {
 
   return (
     <section aria-label="Prehľad">
-      <h1>Prehľad</h1>
       {data.funds.map((f) => {
         const spent = data.txs
           .filter((t) => t.fundId === f.id && t.kind === 'expense' && t.source !== 'transfer')
