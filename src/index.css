@@ -142,3 +142,30 @@ li > small, li .row-btn > small { flex: 0 0 auto; }
 .bubble { border: 1px solid var(--line); }
 .bubble[aria-pressed='true'] { border-color: var(--in); }
 ul + button, .bubbles + button { margin-top: 14px; }
+
+/* Výpis na tlač */
+.statement .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.statement table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 8px; }
+.statement th, .statement td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.statement th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.statement .num { text-align: right; white-space: nowrap; }
+.statement tfoot td { font-weight: 700; border-top: 2px solid var(--muted); border-bottom: none; }
+.statement tr.open td { color: var(--muted); font-style: italic; }
+.print-title, .signatures { display: none; }
+
+@media print {
+  :root { color-scheme: light; color: #000; background: #fff; }
+  body { background: #fff !important; }
+  nav, .fab, .no-print { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .statement, .statement * { color: #000 !important; }
+  .print-title { display: block; margin-bottom: 14px; }
+  .print-title h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  .statement h2 { color: #000; font-size: 1rem; margin: 16px 0 6px; text-transform: none; letter-spacing: 0; }
+  .statement table { font-size: 10pt; }
+  .statement th, .statement td { border-bottom: 1px solid #999; }
+  .statement thead { display: table-header-group; }
+  .statement tr { break-inside: avoid; }
+  .stmt-fund { break-inside: auto; }
+  .signatures { display: flex; justify-content: space-between; margin-top: 40px; font-size: 10pt; }
+}

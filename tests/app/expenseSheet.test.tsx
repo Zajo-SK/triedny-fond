@@ -181,14 +181,15 @@ test('edit mode removes an existing receipt', async () => {
   await waitFor(async () => expect(await repo.listReceipts(tx.id)).toHaveLength(0))
 })
 
-test('the fab opens the sheet immediately, usable without a photo, and a quick photo lands in it', async () => {
+test('the fab opens only the sheet (no camera), and a photo can be added inside it', async () => {
   const user = userEvent.setup()
   const repo = createMemoryRepo()
   const onSaved = vi.fn()
   render(<RepoProvider repo={repo}><ExpenseFab onSaved={onSaved} /></RepoProvider>)
   await user.click(screen.getByRole('button', { name: /Výdavok/ }))
   expect(await screen.findByRole('dialog', { name: 'Nový výdavok' })).toBeInTheDocument()
-  await user.upload(screen.getByLabelText('Rýchla fotka dokladu'), photo())
+  expect(screen.queryByLabelText('Rýchla fotka dokladu')).toBeNull()
+  await user.upload(screen.getByLabelText(/Odfotiť doklad/), photo())
   await user.type(await screen.findByLabelText('Suma'), '4')
   await user.type(screen.getByLabelText('Popis'), 'Lepidlo')
   await user.click(screen.getByRole('button', { name: 'Uložiť výdavok' }))

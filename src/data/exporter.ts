@@ -1,4 +1,5 @@
 import { centsToInput } from '../domain/money'
+import type { Statement } from '../domain/statement'
 import type { Fund, Student, Tx } from '../domain/types'
 import type { Repo } from './repo'
 
@@ -22,6 +23,23 @@ export function buildCsv(txs: Tx[], students: Student[], funds: Fund[]): string 
       SOURCE[t.source],
     ]))
   }
+  return '﻿' + lines.join('\r\n')
+}
+
+/** Excel-friendly CSV of one printed statement (same rows and running balance as the page). */
+export function buildStatementCsv(st: Statement, fundName: string): string {
+  const num = (c: number) => (c === 0 ? '' : (c < 0 ? '-' : '') + centsToInput(Math.abs(c)))
+  const bal = (c: number) => (c < 0 ? '-' : '') + centsToInput(Math.abs(c))
+  const period = st.from || st.to ? `${st.from || '…'} až ${st.to || '…'}` : 'všetko'
+  const lines = [
+    row(['Fond', fundName]),
+    row(['Obdobie', period]),
+    '',
+    row(['Dátum', 'Popis', 'Príjem', 'Výdavok', 'Zostatok']),
+  ]
+  if (st.from) lines.push(row([st.from, 'Počiatočný stav', '', '', bal(st.opening)]))
+  for (const r of st.rows) lines.push(row([r.date, r.description, num(r.income), num(r.expense), bal(r.balance)]))
+  lines.push(row(['', 'Spolu', bal(st.totalIncome), bal(st.totalExpense), bal(st.closing)]))
   return '﻿' + lines.join('\r\n')
 }
 

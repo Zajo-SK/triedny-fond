@@ -16,11 +16,10 @@ function previewUrl(f: File): string | null {
 
 export function ExpenseSheet(props: {
   expense?: Tx
-  initialFiles?: File[]
   onClose: () => void
   onSaved: () => void
 }) {
-  const { expense, initialFiles, onClose, onSaved } = props
+  const { expense, onClose, onSaved } = props
   const repo = useRepo()
   const { data } = useData()
   const [amount, setAmount] = useState(expense ? centsToInput(expense.cents) : '')
@@ -33,10 +32,6 @@ export function ExpenseSheet(props: {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [pending, setPending] = useState<{ txId: string; files: File[] } | null>(null)
-
-  useEffect(() => {
-    if (initialFiles?.length) setFiles((f) => [...f, ...initialFiles])
-  }, [initialFiles])
 
   useEffect(() => {
     if (expense) void repo.listReceipts(expense.id).then(setReceipts)
