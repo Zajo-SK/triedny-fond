@@ -100,7 +100,7 @@ test('tapping a manual income edits it and the balance follows', async () => {
   renderWithRepo(<Ledger />, repo)
   await user.click(await screen.findByRole('button', { name: /Príspevok/ }))
   const amount = await screen.findByLabelText('Suma príjmu')
-  expect(amount).toHaveValue('200')
+  expect(amount).toHaveValue('200,00')
   await user.clear(amount)
   await user.type(amount, '150')
   await user.click(screen.getByRole('button', { name: 'Uložiť príjem' }))
