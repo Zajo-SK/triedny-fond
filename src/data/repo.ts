@@ -29,6 +29,10 @@ export interface Repo {
   /** Also deletes its receipts. Throws Error('not-deletable') for payments and transfers. */
   deleteExpense(id: string): Promise<void>
   addIncome(i: { fundId: string; cents: number; date: string; description: string; studentId: string | null }): Promise<Tx>
+  /** Only manual incomes. Throws Error('not-editable') for payments and transfers. */
+  updateIncome(id: string, patch: { fundId: string; cents: number; date: string; description: string; studentId: string | null }): Promise<void>
+  /** Only manual incomes. Throws Error('not-deletable') for payments and transfers. */
+  deleteIncome(id: string): Promise<void>
 
   /** Closes the collection; with a transfer, writes a linked expense+income pair.
    *  Errors: 'same-fund' | 'already-closed' | 'invalid-amount'. Pass null to close without transfer. */

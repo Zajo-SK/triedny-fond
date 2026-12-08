@@ -91,6 +91,16 @@ export function createMemoryRepo(): Repo {
       txs.push(t)
       return { ...t }
     },
+    async updateIncome(id, patch) {
+      const t = txs.find((x) => x.id === id)
+      if (!t || t.source !== 'manual' || t.kind !== 'income') throw new Error('not-editable')
+      txs = txs.map((x) => (x.id === id ? { ...x, ...patch } : x))
+    },
+    async deleteIncome(id) {
+      const t = txs.find((x) => x.id === id)
+      if (!t || t.source !== 'manual' || t.kind !== 'income') throw new Error('not-deletable')
+      txs = txs.filter((x) => x.id !== id)
+    },
 
     async closeCollection(collectionId, transfer: CloseTransfer | null, date) {
       const c = getCollection(collectionId)

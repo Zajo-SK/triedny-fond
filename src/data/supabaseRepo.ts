@@ -123,6 +123,18 @@ export function createSupabaseRepo(db: SupabaseClient): Repo {
         student_id: i.studentId, source: 'manual',
       }).select().single()))
     },
+    async updateIncome(id, patch) {
+      const rows = ok(await db.from('transactions').update({
+        fund_id: patch.fundId, cents: patch.cents, date: patch.date,
+        description: patch.description, student_id: patch.studentId,
+      }).eq('id', id).eq('source', 'manual').eq('kind', 'income').select('id'))
+      if (!rows.length) throw new Error('not-editable')
+    },
+    async deleteIncome(id) {
+      const rows = ok(await db.from('transactions').delete()
+        .eq('id', id).eq('source', 'manual').eq('kind', 'income').select('id'))
+      if (!rows.length) throw new Error('not-deletable')
+    },
 
     async closeCollection(collectionId, transfer, date) {
       ok(await db.rpc('close_collection', {
