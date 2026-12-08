@@ -1,7 +1,7 @@
 -- Self-rolling-back DB logic test. Success = error message 'TEST-OK' (everything is rolled back).
 do $$
 declare
-  te uuid; tr uuid; c uuid; c2 uuid; sid uuid; ids uuid[] := '{}'; n int;
+  te uuid; tr uuid; c uuid; c2 uuid; c3 uuid; c4 uuid; sid uuid; ids uuid[] := '{}'; n int;
   bal_te int; bal_tr int; pairs int; msg text;
 begin
   select id into te from funds where name = 'Terénne dni';
